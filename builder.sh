@@ -203,8 +203,11 @@ cifs-utils
 cloud-init
 console-data
 debconf-utils
+drm-info
+edid-decode
 efibootmgr
 eject
+ethtool
 exfatprogs
 fbset
 # NB fwupd fwupdmgr requires a uefi esp. to wipe the whole disk and create one
@@ -228,6 +231,7 @@ fwupd
 hdparm
 hwinfo
 less
+lshw
 # see https://www.kernel.org/doc/Documentation/mmc/
 mmc-utils
 ntfs-3g
@@ -310,6 +314,7 @@ fwupdmgr get-devices --show-all
 fwupdmgr get-updates
 fwupdmgr update
 hwinfo --network
+hbom --privileged --sensitive --output hbom.json
 showconsolefont
 lsblk -x KNAME -o KNAME,SIZE,TRAN,SUBSYSTEMS,FSTYPE,UUID,LABEL,MODEL,SERIAL
 sshfs user@server:/home/user /mnt # sshfs
@@ -384,6 +389,19 @@ sudo su -l
 EOS
 
 chown -R vagrant:vagrant .
+EOF
+
+# install hbom.
+# see https://github.com/cdxgen/cdxgen/releases
+# see https://github.com/cdxgen/cdx-hbom
+cat >config/hooks/normal/9990-install-hbom.hook.chroot <<'EOF'
+#!/bin/sh
+set -eux
+HBOM_VERSION='13.9.0'
+HBOM_ARCH="$(dpkg --print-architecture)"
+HBOM_URL="https://github.com/cdxgen/cdxgen/releases/download/v$HBOM_VERSION/hbom-linux-$HBOM_ARCH-slim"
+wget -qO/usr/local/bin/hbom "$HBOM_URL"
+chmod +x /usr/local/bin/hbom
 EOF
 
 # add support for booting from iscsi ibft.
